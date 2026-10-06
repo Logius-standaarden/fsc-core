@@ -1,10 +1,10 @@
 openapi: 3.0.3
 info:
   title: FSC Core
-  version: 1.0.0
+  version: 2.1.0
   description: Manager REST API
 servers:
-  - url: https://{managerUrl}:8443/v1
+  - url: https://{managerUrl}:8443/v2
     variables:
       managerUrl:
         default: localhost
@@ -503,7 +503,7 @@ components:
         fsc_version:
           description: The version of the FSC specification that the Contract adheres to.  
           type: string
-          example: 1.0.0
+          example: 2.1.0
         iv:
           description: An Initialization vector for the Contract. Must be an UUID.
           type: string
@@ -785,6 +785,8 @@ components:
       description: The details of a Delegator
       type: object
       properties:
+        type:
+          $ref: "#/components/schemas/delegatorType"
         peer_id:
           $ref: "#/components/schemas/peerID"
       required:
@@ -855,6 +857,14 @@ components:
         - peer
         - name
         - protocol
+    delegatorType:
+      description: >-
+        The type of Delegator. When omitted, the Delegator MUST be treated as DELEGATOR_TYPE_DELEGATOR.
+        Additional Delegator types can be defined in extensions.
+      type: string
+      enum:
+        - DELEGATOR_TYPE_DELEGATOR
+      default: DELEGATOR_TYPE_DELEGATOR
     serviceType:
       description: The type of Service
       type: string
@@ -901,6 +911,8 @@ components:
       type: string
       enum:
         - 1.0.0
+        - 2.0.0
+        - 2.1.0
     delegationVersion:
       description: The version of the Delegation extension
       type: string
@@ -996,6 +1008,8 @@ components:
       enum:
         - ERROR_CODE_INCORRECT_GROUP_ID
         - ERROR_CODE_PEER_NOT_PART_OF_CONTRACT
+        - ERROR_CODE_SUBMITTING_PEER_NOT_PART_OF_CONTRACT
+        - ERROR_CODE_RECEIVING_PEER_NOT_PART_OF_CONTRACT
         - ERROR_CODE_SIGNATURE_CONTRACT_CONTENT_HASH_MISMATCH
         - ERROR_CODE_PEER_CERTIFICATE_VERIFICATION_FAILED
         - ERROR_CODE_PEER_ID_SIGNATURE_MISMATCH
@@ -1004,7 +1018,10 @@ components:
         - ERROR_CODE_URL_PATH_CONTENT_HASH_MISMATCH
         - ERROR_CODE_UNKNOWN_HASH_ALGORITHM_HASH
         - ERROR_CODE_UNKNOWN_ALGORITHM_SIGNATURE
+        - ERROR_CODE_UNKNOWN_FSC_VERSION
         - ERROR_CODE_INCORRECT_PUBLIC_KEY_THUMBPRINT
+        - ERROR_CODE_UNSUPPORTED_DELEGATOR_TYPE
+        - ERROR_CODE_UNSUPPORTED_GRANT_TYPE
     inwayErrorsCode:
       description: Error reasons that can be produced by the Inway
       type: string
