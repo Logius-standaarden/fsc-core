@@ -29,13 +29,13 @@ The Group ID MUST match the following regular expression `^[a-zA-Z0-9./_-]{1,100
 Each Peer MUST have a unique identifier within the Group, this identifier is called the PeerID. The PeerID is determined by at least one element from the subject field [section 4.1.2.6](https://rfc-editor.org/rfc/rfc5280) of [[RFC5280]] of an X.509 certificate. Each Group MUST define which element(s) of the subject field of the X.509 certificate act as PeerID.
 The TA(s) issuing the certificates must ensure that PeerID is always the same for a Peer in each issued certificate for said Peer.
 
-A Peer that does not have its own X.509 certificate, e.g. a Peer that is represented by another Peer through a [Delegator type](#delegators) defined in an extension, has a PeerID that is not derived from a certificate. The format of such a PeerID **MAY** differ from the format of a PeerID derived from a certificate. Each Group that allows such Peers **MUST** define the format of their PeerID and how the PeerID is determined. The PeerID **MUST** be unique within the Group and **MUST NOT** collide with a PeerID derived from a certificate.
+The format of the PeerID for Delegators can differ per [Delegator type](#delegators) defined in an extension. Each Group that allows such Peers **MUST** define the format of their PeerID and how the PeerID is determined. The PeerID **MUST** be unique within the Group and **MUST NOT** collide with other PeerIDs.
 
 ### Peer name {#peer_name}
 
 Each Peer MUST have a human-readable name which can be used to identify a Peer. Unlike the PeerID the name does not have to be unique. The name of Peer is determined by an element in the subject field [section 4.1.2.6](https://rfc-editor.org/rfc/rfc5280) of [[RFC5280]] of an X.509 certificate. The Group MUST define which element of the subject field is used.
 
-A Peer that does not have its own X.509 certificate, e.g. a Peer that is represented by another Peer through a [Delegator type](#delegators) defined in an extension, has a name that is not derived from a certificate. Each Group that allows such Peers **MUST** define how the name of these Peers is determined.
+Depending on the [Delegator type](#delegators) defined in an extension, the source of the Peer name may differ. Each Group that allows such Peers **MUST** define how the name of these Peers is determined.
 
 ### Trust Anchor {#trust_anchor}
 
