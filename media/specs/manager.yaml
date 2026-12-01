@@ -11,6 +11,10 @@ servers:
         description: URL of the Manager
   - url: https://{managerUrl}:8443/v1
     description: Deprecated. Same interface as /v2. Will be removed in FSC 3.0.0.
+    variables:
+      managerUrl:
+        default: localhost
+        description: URL of the Manager
 paths:
   /announce:
     put:
@@ -509,9 +513,10 @@ components:
       type: object
       properties:
         fsc_version:
-          description: The version of the FSC specification that the Contract adheres to.  
+          description: The version of FSC Core the Contract adheres to.
           type: string
           examples:
+            - 2.0.0
             - 2.1.0
         iv:
           description: An Initialization vector for the Contract. Must be an UUID.
@@ -878,7 +883,6 @@ components:
       type: string
       enum:
         - DELEGATOR_TYPE_DELEGATOR
-      default: DELEGATOR_TYPE_DELEGATOR
     serviceType:
       description: The type of Service
       type: string

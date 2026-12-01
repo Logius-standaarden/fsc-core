@@ -93,6 +93,8 @@ When introducing new properties as part of an extension, these **MUST** also be 
 
 The content of a Contract is defined in the object `.components/schemas/contractContent` of the [OpenAPI Specification](media/specs/manager.yaml)
 
+The field `contract.content.fsc_version` contains the version of FSC Core the Contract adheres to. A Manager **MUST** accept a Contract with an `fsc_version` of which it supports the major version, regardless of the minor and patch version.
+
 example Contract with a ServiceConnectionGrant
 
 ```json
@@ -227,6 +229,7 @@ The details of a Delegator are defined in the object `.components/schemas/delega
 
 - The type of a Delegator is specified in the field `delegator.type`. The possible values are defined in the object `.components/schemas/delegatorType` of the [OpenAPI Specification](media/specs/manager.yaml).
 - When the field `delegator.type` is absent, the Delegator **MUST** be treated as `DELEGATOR_TYPE_DELEGATOR`.
+- A Manager **MUST** omit the field `delegator.type` when its value is `DELEGATOR_TYPE_DELEGATOR`, so that the [content hash](#content_hash) and [Grant hash](#grant_hash) of these Contracts are the same for Managers implementing FSC Core 2.0.0.
 - Additional Delegator types **MAY** be defined in an [extension](https://github.com/Logius-standaarden/fsc-extensie-template). An extension defining a Delegator type **MUST** define the schema of the Delegator object for that type. The extension **MAY** also define which Peer signs Contracts and receives Contracts and signatures on behalf of the Delegator.
 - A Peer **MUST** reject a Contract containing a Delegator type it does not support with the error code `ERROR_CODE_UNSUPPORTED_DELEGATOR_TYPE`.
 
@@ -605,6 +608,16 @@ In addition to announcing to the `Directory` a Manager SHOULD call the `announce
 ### Interfaces {#manager_interface}
 
 The Manager functionality MUST implement an HTTP interface as specified in the [OpenAPI Specification](media/specs/manager.yaml).
+
+#### API versions {#manager_api_versions}
+
+The major version of the API matches the major version of FSC Core, e.g. FSC Core 2.1.0 uses the API version `v2`. The API version is part of the base path of the interface: `https://{managerUrl}:8443/v2`.
+
+FSC Core 2.0.0 was released with the base path `/v1`. To keep all 2.x versions of FSC Core compatible with each other:
+
+- A Manager implementing FSC Core 2.x **MUST** serve the interface under both the base path `/v1` and the base path `/v2`. Both base paths expose the same interface.
+- A component calling the interface of a Manager, such as another Manager or an Outway requesting an access token, **MUST** use the base path `/v2`. When the Manager responds with HTTP status code `404` on the base path `/v2`, the component **MUST** retry the request on the base path `/v1`.
+- The base path `/v1` is deprecated and will be removed in FSC Core 3.0.0.
 
 ### FSC manager address
 
