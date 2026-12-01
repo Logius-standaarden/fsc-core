@@ -1,4 +1,4 @@
-openapi: 3.0.3
+openapi: 3.1.2
 info:
   title: FSC Core
   version: 2.1.0
@@ -9,6 +9,8 @@ servers:
       managerUrl:
         default: localhost
         description: URL of the Manager
+  - url: https://{managerUrl}:8443/v1
+    description: Deprecated. Same interface as /v2. Will be removed in FSC 3.0.0.
 paths:
   /announce:
     put:
@@ -98,7 +100,8 @@ paths:
             items:
               type: string
               description: The hash of a Grant
-              example: $1$4$-PQI7we01qIfEwq4O5UioLKzjGBgRva6F5-bUfDlKxUjcY5yX1MRsn6NKquDbL8VcklhYO9sk18rHD6La3w_mg
+              examples:
+                - $1$4$-PQI7we01qIfEwq4O5UioLKzjGBgRva6F5-bUfDlKxUjcY5yX1MRsn6NKquDbL8VcklhYO9sk18rHD6La3w_mg
               maxLength: 1024
           required: false
           style: form
@@ -261,7 +264,8 @@ paths:
                 scope:
                   description: The scope should contain the hash of the Grant that contains the authorization for a connection to a Service
                   type: string
-                  example: $1$4$-PQI7we01qIfEwq4O5UioLKzjGBgRva6F5-bUfDlKxUjcY5yX1MRsn6NKquDbL8VcklhYO9sk18rHD6La3w_mg
+                  examples:
+                    - $1$4$-PQI7we01qIfEwq4O5UioLKzjGBgRva6F5-bUfDlKxUjcY5yX1MRsn6NKquDbL8VcklhYO9sk18rHD6La3w_mg
                   maxLength: 1024
                 client_id:
                   description: The Peer ID of the connecting Peer
@@ -296,7 +300,8 @@ paths:
                   error_description:
                     description: A human-readable description of the error
                     type: string
-                    example: contract containing the provided grant hash has been revoked
+                    examples:
+                      - contract containing the provided grant hash has been revoked
                 required:
                   - error
   /peer:
@@ -421,7 +426,8 @@ components:
       description: The hash of the Contract content
       schema:
         type: string
-        example: $1$1$ouqPHvHP9-ZDKo4YDNz4GGYENOQQ80knSVg6lJ_MjaTLE_o3GgD1Vzyzteu791X0rkX6FvlJzyBYdZuD6hlWrQ
+        examples:
+          - $1$1$ouqPHvHP9-ZDKo4YDNz4GGYENOQQ80knSVg6lJ_MjaTLE_o3GgD1Vzyzteu791X0rkX6FvlJzyBYdZuD6hlWrQ
       required: true
     headerFscManagerAddress:
       in: header
@@ -429,7 +435,8 @@ components:
       description: The URL of the Manager. The scheme must be https and the URL must contain the port.
       schema:
         type: string
-        example: https://manager.com:8443
+        examples:
+          - https://manager.com:8443
       required: true
     queryPaginationCursor:
       in: query
@@ -474,7 +481,8 @@ components:
               signature:
                 description: The signature
                 type: string
-                example: eyJhbGciOiJSUzUxMiIsIng1dCNTMjU2IjoiRzRYNEM0bmFXZmRERG5qSi9aV2RzNGFPcWhzVTZnUklPNlQxM1pMNEsyST0ifQ.eyJjb250ZW50SGFzaCI6IiQxJDEkWmFxbiszaWFoM2FkMmtuYjJKc2JhR2g2bi9rZ1UrUWpVK0pmTmhuVkdCd1RGbnN1TUNjOUlRcHlPM0xabmt0WUtaWWh4TnpKalh5RWlLMnVWZTZEZ3c9PSIsInR5cGUiOiJhY2NlcHQifQ.Qs7M3EBVWbrzhjPioDhbhNP8BJQqkxPOPq-Pm6oWL_ZO9m74TIeUHk1gQ1QcqZs_zGALjmDLuOSLLEgz3Qh4iK5jadex14z-i3xJObb5vcjVN326CxdJNzRZo60c9KWY4Nrh7ewziXJv8BQ3x4se62p5paCKdN8quWiG9J5gN4F5dmtZyae0rEhQsy-fy5ugLHPhR97cschr8OnlStVQKRYcUqn7obCnKLNOv-L9a02umsw6ha-G8CSMr3z9QZMfYcPABQAaR3XamUIR_T-ZGiZbpuTDaLfqztCP9jrZ7Q6g4J6SmQtxkcbzj4YdXXcwOr9aUO-07LZuH__tHGXU2bzgsObiClP5Fx13VT0zJzM5rdMtS5OnRwvznIFJUG1VkXXIRG9pVpffOM-kO-FsFW6BTWGi5nBJfi21nLUTh-bNVPB9O8WVfVBl8PwZ2HzjNy0asI_6I2jpweRh8-KNLM5ca18YS1VUS8cgfnc7qFcrnI8kxxDqyITOd2-LMRsngvmJpoJkmKjNIHbnJaoXdvMqFss7YHitJQi7wz3VUKLojK8XdaUc40KQtx7VIdBX9ClDdUFY1kXPxM_c0zLGsLn60a-4PLtUBZEPnBgxZd7-9st9ivBkPXylG9ZNqIe6aD4qxBtp91vI2w18X-MmYT-wb73PcF2IySAuzFk-uqI
+                examples:
+                  - eyJhbGciOiJSUzUxMiIsIng1dCNTMjU2IjoiRzRYNEM0bmFXZmRERG5qSi9aV2RzNGFPcWhzVTZnUklPNlQxM1pMNEsyST0ifQ.eyJjb250ZW50SGFzaCI6IiQxJDEkWmFxbiszaWFoM2FkMmtuYjJKc2JhR2g2bi9rZ1UrUWpVK0pmTmhuVkdCd1RGbnN1TUNjOUlRcHlPM0xabmt0WUtaWWh4TnpKalh5RWlLMnVWZTZEZ3c9PSIsInR5cGUiOiJhY2NlcHQifQ.Qs7M3EBVWbrzhjPioDhbhNP8BJQqkxPOPq-Pm6oWL_ZO9m74TIeUHk1gQ1QcqZs_zGALjmDLuOSLLEgz3Qh4iK5jadex14z-i3xJObb5vcjVN326CxdJNzRZo60c9KWY4Nrh7ewziXJv8BQ3x4se62p5paCKdN8quWiG9J5gN4F5dmtZyae0rEhQsy-fy5ugLHPhR97cschr8OnlStVQKRYcUqn7obCnKLNOv-L9a02umsw6ha-G8CSMr3z9QZMfYcPABQAaR3XamUIR_T-ZGiZbpuTDaLfqztCP9jrZ7Q6g4J6SmQtxkcbzj4YdXXcwOr9aUO-07LZuH__tHGXU2bzgsObiClP5Fx13VT0zJzM5rdMtS5OnRwvznIFJUG1VkXXIRG9pVpffOM-kO-FsFW6BTWGi5nBJfi21nLUTh-bNVPB9O8WVfVBl8PwZ2HzjNy0asI_6I2jpweRh8-KNLM5ca18YS1VUS8cgfnc7qFcrnI8kxxDqyITOd2-LMRsngvmJpoJkmKjNIHbnJaoXdvMqFss7YHitJQi7wz3VUKLojK8XdaUc40KQtx7VIdBX9ClDdUFY1kXPxM_c0zLGsLn60a-4PLtUBZEPnBgxZd7-9st9ivBkPXylG9ZNqIe6aD4qxBtp91vI2w18X-MmYT-wb73PcF2IySAuzFk-uqI
             required:
               - content
               - signature
@@ -503,17 +511,20 @@ components:
         fsc_version:
           description: The version of the FSC specification that the Contract adheres to.  
           type: string
-          example: 2.1.0
+          examples:
+            - 2.1.0
         iv:
           description: An Initialization vector for the Contract. Must be an UUID.
           type: string
-          example: 06338364-8305-7b74-8000-de4963503139
+          examples:
+            - 06338364-8305-7b74-8000-de4963503139
           minLength: 36
           maxLength: 36
         group_id:
           description: The FSC Group ID
           type: string
-          example: example.fsc.com
+          examples:
+            - example.fsc.com
         validity:
           $ref: "#/components/schemas/validity"
         grants:
@@ -527,7 +538,8 @@ components:
           description: A Unix timestamp of the creation date of the Contract
           type: integer
           format: int64
-          example: 1672527600
+          examples:
+            - 1672527600
           minimum: 0
       required:
         - fsc_version
@@ -544,13 +556,15 @@ components:
           description: A Unix timestamp, the Contract is not valid before this date.
           type: integer
           format: int64
-          example: 1672527600
+          examples:
+            - 1672527600
           minimum: 0
         not_after:
           description: A Unix timestamp, the Contract is not valid after this date.
           type: integer
           format: int64
-          example: 1704063600
+          examples:
+            - 1704063600
           minimum: 0
       required:
         - not_before
@@ -575,8 +589,8 @@ components:
       additionalProperties:
         description: signature
         type: string
-      example:
-        "12345678901234567891": eyJhbGciOiJSUzUxMiIsIng1dCNTMjU2IjoiRzRYNEM0bmFXZmRERG5qSi9aV2RzNGFPcWhzVTZnUklPNlQxM1pMNEsyST0ifQ.eyJjb250ZW50SGFzaCI6IiQxJDEkWmFxbiszaWFoM2FkMmtuYjJKc2JhR2g2bi9rZ1UrUWpVK0pmTmhuVkdCd1RGbnN1TUNjOUlRcHlPM0xabmt0WUtaWWh4TnpKalh5RWlLMnVWZTZEZ3c9PSIsInR5cGUiOiJhY2NlcHQifQ.Qs7M3EBVWbrzhjPioDhbhNP8BJQqkxPOPq-Pm6oWL_ZO9m74TIeUHk1gQ1QcqZs_zGALjmDLuOSLLEgz3Qh4iK5jadex14z-i3xJObb5vcjVN326CxdJNzRZo60c9KWY4Nrh7ewziXJv8BQ3x4se62p5paCKdN8quWiG9J5gN4F5dmtZyae0rEhQsy-fy5ugLHPhR97cschr8OnlStVQKRYcUqn7obCnKLNOv-L9a02umsw6ha-G8CSMr3z9QZMfYcPABQAaR3XamUIR_T-ZGiZbpuTDaLfqztCP9jrZ7Q6g4J6SmQtxkcbzj4YdXXcwOr9aUO-07LZuH__tHGXU2bzgsObiClP5Fx13VT0zJzM5rdMtS5OnRwvznIFJUG1VkXXIRG9pVpffOM-kO-FsFW6BTWGi5nBJfi21nLUTh-bNVPB9O8WVfVBl8PwZ2HzjNy0asI_6I2jpweRh8-KNLM5ca18YS1VUS8cgfnc7qFcrnI8kxxDqyITOd2-LMRsngvmJpoJkmKjNIHbnJaoXdvMqFss7YHitJQi7wz3VUKLojK8XdaUc40KQtx7VIdBX9ClDdUFY1kXPxM_c0zLGsLn60a-4PLtUBZEPnBgxZd7-9st9ivBkPXylG9ZNqIe6aD4qxBtp91vI2w18X-MmYT-wb73PcF2IySAuzFk-uqI
+      examples:
+        - "12345678901234567891": eyJhbGciOiJSUzUxMiIsIng1dCNTMjU2IjoiRzRYNEM0bmFXZmRERG5qSi9aV2RzNGFPcWhzVTZnUklPNlQxM1pMNEsyST0ifQ.eyJjb250ZW50SGFzaCI6IiQxJDEkWmFxbiszaWFoM2FkMmtuYjJKc2JhR2g2bi9rZ1UrUWpVK0pmTmhuVkdCd1RGbnN1TUNjOUlRcHlPM0xabmt0WUtaWWh4TnpKalh5RWlLMnVWZTZEZ3c9PSIsInR5cGUiOiJhY2NlcHQifQ.Qs7M3EBVWbrzhjPioDhbhNP8BJQqkxPOPq-Pm6oWL_ZO9m74TIeUHk1gQ1QcqZs_zGALjmDLuOSLLEgz3Qh4iK5jadex14z-i3xJObb5vcjVN326CxdJNzRZo60c9KWY4Nrh7ewziXJv8BQ3x4se62p5paCKdN8quWiG9J5gN4F5dmtZyae0rEhQsy-fy5ugLHPhR97cschr8OnlStVQKRYcUqn7obCnKLNOv-L9a02umsw6ha-G8CSMr3z9QZMfYcPABQAaR3XamUIR_T-ZGiZbpuTDaLfqztCP9jrZ7Q6g4J6SmQtxkcbzj4YdXXcwOr9aUO-07LZuH__tHGXU2bzgsObiClP5Fx13VT0zJzM5rdMtS5OnRwvznIFJUG1VkXXIRG9pVpffOM-kO-FsFW6BTWGi5nBJfi21nLUTh-bNVPB9O8WVfVBl8PwZ2HzjNy0asI_6I2jpweRh8-KNLM5ca18YS1VUS8cgfnc7qFcrnI8kxxDqyITOd2-LMRsngvmJpoJkmKjNIHbnJaoXdvMqFss7YHitJQi7wz3VUKLojK8XdaUc40KQtx7VIdBX9ClDdUFY1kXPxM_c0zLGsLn60a-4PLtUBZEPnBgxZd7-9st9ivBkPXylG9ZNqIe6aD4qxBtp91vI2w18X-MmYT-wb73PcF2IySAuzFk-uqI
     grant:
       description: A Grant
       type: object
@@ -913,11 +927,6 @@ components:
         - 1.0.0
         - 2.0.0
         - 2.1.0
-    delegationVersion:
-      description: The version of the Delegation extension
-      type: string
-      enum:
-        - 1.0.0
     loggingVersion:
       description: The version of the Logging extension
       type: string
@@ -936,25 +945,29 @@ components:
     peerID:
       description: The ID of a Peer
       type: string
-      example: "12345678901234567891"
+      examples:
+        - "12345678901234567891"
       minLength: 3
       maxLength: 255
     peerName:
       description: The name of a Peer
       type: string
-      example: "Peer A"
+      examples:
+        - "Peer A"
       minLength: 3
       maxLength: 255
     serviceName:
       description: The name of a service
       type: string
-      example: random_service_name
+      examples:
+        - random_service_name
       minLength: 3
       maxLength: 255
     publicKeyThumbprint:
       description: The SHA-256 thumbprint of the public key used in the certificate of the Outway in HEX-encoded format
       type: string
-      example: 3a56f2e9269ac63f0d4394c46b96539da1625b6a985d38029ff89f34e490960c
+      examples:
+        - 3a56f2e9269ac63f0d4394c46b96539da1625b6a985d38029ff89f34e490960c
       maxLength: 64
       minLength: 64
     domainName:
@@ -962,7 +975,8 @@ components:
       type: string
       minLength: 1
       maxLength: 255
-      example: example.com
+      examples:
+        - example.com
     peer:
       type: object
       properties:
@@ -973,7 +987,8 @@ components:
         manager_address:
           description: The address of the Manager
           type: string
-          example: https://manager.com:8443
+          examples:
+            - https://manager.com:8443
           maxLength: 255
           minLength: 3
       required:
@@ -984,17 +999,15 @@ components:
       type: object
       description: A map of extensions and versions
       properties:
-        EXTENSION_DELEGATION:
-          $ref: "#/components/schemas/delegationVersion"
         EXTENSION_TRANSACTION_LOGGING:
           $ref: "#/components/schemas/loggingVersion"
-      example:
-        EXTENSION_DELEGATION: "1.0.0"
-        EXTENSION_TRANSACTION_LOGGING: "1.0.0"
+      examples:
+        - EXTENSION_TRANSACTION_LOGGING: "1.0.0"
     tokenErrorCode:
       description: one of the error codes described in https://www.rfc-editor.org/rfc/rfc6749#section-5.2
       type: string
-      example: invalid_request
+      examples:
+        - invalid_request
       enum:
         - invalid_request
         - invalid_client
@@ -1221,7 +1234,7 @@ components:
           type: string
         x:
           type: string
-          format: byte
+          contentEncoding: base64url
           description: |
             Public Key x coordinate. This parameter contains the x coordinate for the
             Elliptic Curve point. It is represented as the base64url encoding of
@@ -1232,7 +1245,7 @@ components:
             string must be 66 octets long.
         y:
           type: string
-          format: byte
+          contentEncoding: base64url
           description: |
             Public Key y coordinate. This parameter contains the y coordinate for the
             Elliptic Curve point. It is represented as the base64url encoding of
@@ -1248,7 +1261,7 @@ components:
       properties:
         n:
           type: string
-          format: byte
+          contentEncoding: base64url
           description: |
             Public Key modulus. This parameter contains the modulus value for the RSA
             public key. It is represented as a Base64urlUInt-encoded value.
@@ -1261,7 +1274,7 @@ components:
             representation.
         e:
           type: string
-          format: byte
+          contentEncoding: base64url
           description: |
             Public Key exponent. This parameter contains the exponent value for the RSA
             public key. It is represented as a Base64urlUInt-encoded value.
