@@ -611,6 +611,7 @@ The Manager functionality MUST implement an HTTP interface as specified in the [
 
 #### API versions {#manager_api_versions}
 
+<aside class="note">
 The major version of the API matches the major version of FSC Core, e.g. FSC Core 2.1.0 uses the API version `v2`. The API version is part of the base path of the interface: `https://{managerUrl}:8443/v2`.
 
 FSC Core 2.0.0 was released with the base path `/v1`. To keep all 2.x versions of FSC Core compatible with each other:
@@ -618,6 +619,7 @@ FSC Core 2.0.0 was released with the base path `/v1`. To keep all 2.x versions o
 - A Manager implementing FSC Core 2.x **MUST** serve the interface under both the base path `/v1` and the base path `/v2`. Both base paths expose the same interface.
 - A component calling the interface of a Manager, such as another Manager or an Outway requesting an access token, **MUST** use the base path `/v2`. When the Manager responds with HTTP status code `404` on the base path `/v2`, the component **MUST** retry the request on the base path `/v1`.
 - The base path `/v1` is deprecated and will be removed in FSC Core 3.0.0.
+</aside>
 
 ### FSC manager address
 
