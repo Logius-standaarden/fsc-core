@@ -228,8 +228,8 @@ Signature requirements:
 The details of a Delegator are defined in the object `.components/schemas/delegator` of the [OpenAPI Specification](media/specs/manager.yaml).
 
 - The type of a Delegator is specified in the field `delegator.type`. The possible values are defined in the object `.components/schemas/delegatorType` of the [OpenAPI Specification](media/specs/manager.yaml).
-- When the field `delegator.type` is absent, the Delegator **MUST** be treated as `DELEGATOR_TYPE_DELEGATOR`.
-- A Manager **MUST** omit the field `delegator.type` when its value is `DELEGATOR_TYPE_DELEGATOR`, so that the [content hash](#content_hash) and [Grant hash](#grant_hash) of these Contracts are the same for Managers implementing FSC Core 2.0.0.
+- When the field `delegator.type` is absent, the Delegator **MUST** be treated as `DELEGATOR_TYPE_PEER`.
+- A Manager **MUST** omit the field `delegator.type` when its value is `DELEGATOR_TYPE_PEER`, so that the [content hash](#content_hash) and [Grant hash](#grant_hash) of these Contracts are the same for Managers implementing FSC Core 2.0.0.
 - Additional Delegator types **MAY** be defined in an [extension](https://github.com/Logius-standaarden/fsc-extensie-template). An extension defining a Delegator type **MUST** define the schema of the Delegator object for that type. The extension **MAY** also define which Peer signs Contracts and receives Contracts and signatures on behalf of the Delegator.
 - A Peer **MUST** reject a Contract containing a Delegator type it does not support with the error code `ERROR_CODE_UNSUPPORTED_DELEGATOR_TYPE`.
 

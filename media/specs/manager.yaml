@@ -878,11 +878,11 @@ components:
         - protocol
     delegatorType:
       description: >-
-        The type of Delegator. When omitted, the Delegator MUST be treated as DELEGATOR_TYPE_DELEGATOR.
+        The type of Delegator. When omitted, the Delegator MUST be treated as DELEGATOR_TYPE_PEER.
         Additional Delegator types can be defined in extensions.
       type: string
       enum:
-        - DELEGATOR_TYPE_DELEGATOR
+        - DELEGATOR_TYPE_PEER
     serviceType:
       description: The type of Service
       type: string
