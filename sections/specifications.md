@@ -29,9 +29,13 @@ The Group ID MUST match the following regular expression `^[a-zA-Z0-9./_-]{1,100
 Each Peer MUST have a unique identifier within the Group, this identifier is called the PeerID. The PeerID is determined by at least one element from the subject field [section 4.1.2.6](https://rfc-editor.org/rfc/rfc5280) of [[RFC5280]] of an X.509 certificate. Each Group MUST define which element(s) of the subject field of the X.509 certificate act as PeerID.
 The TA(s) issuing the certificates must ensure that PeerID is always the same for a Peer in each issued certificate for said Peer.
 
+The format of the PeerID for Delegators can differ per [Delegator type](#delegators) defined in an extension. Each Group that allows such Peers **MUST** define the format of their PeerID and how the PeerID is determined. The PeerID **MUST** be unique within the Group and **MUST NOT** collide with other PeerIDs.
+
 ### Peer name {#peer_name}
 
 Each Peer MUST have a human-readable name which can be used to identify a Peer. Unlike the PeerID the name does not have to be unique. The name of Peer is determined by an element in the subject field [section 4.1.2.6](https://rfc-editor.org/rfc/rfc5280) of [[RFC5280]] of an X.509 certificate. The Group MUST define which element of the subject field is used.
+
+Depending on the [Delegator type](#delegators) defined in an extension, the source of the Peer name may differ. Each Group that allows such Peers **MUST** define how the name of these Peers is determined.
 
 ### Trust Anchor {#trust_anchor}
 
@@ -89,12 +93,14 @@ When introducing new properties as part of an extension, these **MUST** also be 
 
 The content of a Contract is defined in the object `.components/schemas/contractContent` of the [OpenAPI Specification](media/specs/manager.yaml)
 
+The field `contract.content.fsc_version` contains the version of FSC Core the Contract adheres to. A Manager **MUST** accept a Contract with an `fsc_version` of which it supports the major version, regardless of the minor and patch version.
+
 example Contract with a ServiceConnectionGrant
 
 ```json
 {
   "content": {
-    "fsc_version": "1.0.0",
+    "fsc_version": "2.1.0",
     "iv": "06338364-8305-7b74-8000-de4963503139",
     "group_id": "fsc-example-group",
       "validity": {
@@ -137,8 +143,11 @@ example Contract with a ServiceConnectionGrant
 - The date provided in `contract.content.validity.not_after` must be in the future.
 - At least one Grant is set in the field `contract.content.grants`.
 - A `ServicePublicationGrant` or `DelegatedServicePublicationGrant` cannot be mixed with other Grants. Mixing Grant types with different use-cases is prohibited to prevent the creation of Contracts that are hard to maintain and validate.
+- Each Grant in the field `contract.content.grants` has a Grant type that is supported by the Manager. A Peer **MUST** reject a Contract containing a Grant type it does not support with the error code `ERROR_CODE_UNSUPPORTED_GRANT_TYPE`.
 
 Per Grant type, different validation rules apply.
+
+Additional Grant types **MAY** be defined in an [extension](https://github.com/Logius-standaarden/fsc-extensie-template). An extension defining a Grant type **MUST** define the schema of the Grant, its validation rules and signature requirements, and the int32 values of its Grant type and hash type as used in the [Grant hash](#grant_hash).
 
 #### ServicePublicationGrant {#grant_service_publication}
 
@@ -213,6 +222,16 @@ Signature requirements:
 - A signature is present with the subject serial number of the Peer defined the field `grant.data.delegator.peer_id`
 - A signature is present with the subject serial number of the Peer defined the field `grant.data.service.peer_id`
 - In case of a Service that is published on behalf of another Peer, a signature is present with the subject serial number of the Peer defined the field `grant.data.service.delegator.peer_id`
+
+### Delegators {#delegators}
+
+The details of a Delegator are defined in the object `.components/schemas/delegator` of the [OpenAPI Specification](media/specs/manager.yaml).
+
+- The type of a Delegator is specified in the field `delegator.type`. The possible values are defined in the object `.components/schemas/delegatorType` of the [OpenAPI Specification](media/specs/manager.yaml).
+- When the field `delegator.type` is absent, the Delegator **MUST** be treated as `DELEGATOR_TYPE_PEER`.
+- A Manager **MUST** omit the field `delegator.type` when its value is `DELEGATOR_TYPE_PEER`, so that the [content hash](#content_hash) and [Grant hash](#grant_hash) of these Contracts are the same for Managers implementing FSC Core 2.0.0.
+- Additional Delegator types **MAY** be defined in an [extension](https://github.com/Logius-standaarden/fsc-extensie-template). An extension defining a Delegator type **MUST** define the schema of the Delegator object for that type. The extension **MAY** also define which Peer signs Contracts and receives Contracts and signatures on behalf of the Delegator.
+- A Peer **MUST** reject a Contract containing a Delegator type it does not support with the error code `ERROR_CODE_UNSUPPORTED_DELEGATOR_TYPE`.
 
 ### Properties
 
@@ -355,13 +374,6 @@ The Grant hash can be created by executing the following steps:
 | Hash Algorithm          | int32 value |
 |-------------------------|-------------|
 | HASH_ALGORITHM_SHA3_512 | 1           |
-
-#### Service types {#type_mapping_service}
-
-| Service Type                   | int32 values |
-|--------------------------------|--------------|
-| SERVICE_TYPE_SERVICE           | 1            |
-| SERVICE_TYPE_DELEGATED_SERVICE | 2            |
 
 <section class="informative">
 
@@ -597,6 +609,18 @@ In addition to announcing to the `Directory` a Manager SHOULD call the `announce
 
 The Manager functionality MUST implement an HTTP interface as specified in the [OpenAPI Specification](media/specs/manager.yaml).
 
+#### API versions {#manager_api_versions}
+
+<aside class="note">
+The major version of the API matches the major version of FSC Core, e.g. FSC Core 2.1.0 uses the API version `v2`. The API version is part of the base path of the interface: `https://{managerUrl}:8443/v2`.
+
+FSC Core 2.0.0 was released with the base path `/v1`. To keep all 2.x versions of FSC Core compatible with each other:
+
+- A Manager implementing FSC Core 2.x **MUST** serve the interface under both the base path `/v1` and the base path `/v2`. Both base paths expose the same interface.
+- A component calling the interface of a Manager, such as another Manager or an Outway requesting an access token, **MUST** use the base path `/v2`. When the Manager responds with HTTP status code `404` on the base path `/v2`, the component **MUST** retry the request on the base path `/v1`.
+- The base path `/v1` is deprecated and will be removed in FSC Core 3.0.0.
+</aside>
+
 ### FSC manager address
 
 The Manager is required to include its public address as HTTP Header `Fsc-Manager-Address` in each POST or PUT request sent to another Manager.
@@ -624,6 +648,7 @@ The domain field of the error response MUST be equal to `ERROR_DOMAIN_MANAGER`.
 | ERROR_CODE_INCORRECT_GROUP_ID                       | 422              | The Group ID in the Contract does not match the GroupID of the receiving Manager                                                                   |
 | ERROR_CODE_SUBMITTING_PEER_NOT_PART_OF_CONTRACT     | 422              | The Peer tried to submit or sign a Contract where the submitting Peer is not on the Contract                                                       |
 | ERROR_CODE_RECEIVING_PEER_NOT_PART_OF_CONTRACT      | 422              | The Peer tried to submit or sign a Contract where the receiving Peer is not on the Contract                                                        |
+| ERROR_CODE_PEER_NOT_PART_OF_CONTRACT                | 422              | The Peer tried to submit or sign a Contract where the Peer is not on the Contract                                                                  |
 | ERROR_CODE_SIGNATURE_CONTRACT_CONTENT_HASH_MISMATCH | 422              | The Peer tried to submit a signature with a Contract content hash that does not match the Contract                                                 |
 | ERROR_CODE_PEER_CERTIFICATE_VERIFICATION_FAILED     | 400              | The Peer provided a x.509 certificate signed by the trust anchor of the Group but the content is invalid. E.g the Peer ID is in a incorrect format |
 | ERROR_CODE_PEER_ID_SIGNATURE_MISMATCH               | 422              | The Peer submitted a signature that includes a Peer ID that does not match the ID of the submitting Peer                                           |
@@ -633,6 +658,9 @@ The domain field of the error response MUST be equal to `ERROR_DOMAIN_MANAGER`.
 | ERROR_CODE_UNKNOWN_HASH_ALGORITHM_HASH              | 422              | The Hash Algorithm in the Contract Content hash or Grant Hash is not supported                                                                     |
 | ERROR_CODE_UNKNOWN_ALGORITHM_SIGNATURE              | 422              | The Algorithm in the Signature is not supported                                                                                                    |
 | ERROR_CODE_UNKNOWN_FSC_VERSION                      | 422              | The FSC version in the Contract is unknown to the Manager                                                                                          |
+| ERROR_CODE_INCORRECT_PUBLIC_KEY_THUMBPRINT          | 422              | The Public Key thumbprint provided in the Contract is invalid                                                                                      |
+| ERROR_CODE_UNSUPPORTED_DELEGATOR_TYPE               | 422              | The Contract contains a Delegator type that is not supported by the Manager                                                                        |
+| ERROR_CODE_UNSUPPORTED_GRANT_TYPE                   | 422              | The Contract contains a Grant type that is not supported by the Manager                                                                            |
 
 ## Directory {#directory}
 
