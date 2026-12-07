@@ -617,7 +617,9 @@ The major version of the API matches the major version of FSC Core, e.g. FSC Cor
 FSC Core 2.0.0 was released with the base path `/v1`. To keep all 2.x versions of FSC Core compatible with each other:
 
 - A Manager implementing FSC Core 2.x **MUST** serve the interface under both the base path `/v1` and the base path `/v2`. Both base paths expose the same interface.
+
 - A component calling the interface of a Manager, such as another Manager or an Outway requesting an access token, **MUST** use the base path `/v2`. When the Manager responds with HTTP status code `404` on the base path `/v2`, the component **MUST** retry the request on the base path `/v1`.
+
 - The base path `/v1` is deprecated and will be removed in FSC Core 3.0.0.
 </aside>
 
